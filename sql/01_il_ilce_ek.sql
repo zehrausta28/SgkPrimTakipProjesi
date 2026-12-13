@@ -1,9 +1,3 @@
--- Neon'daki mevcut veritabanina il/ilce eklemek icin bir kez calistirin.
--- ---------------------------------------------------------------------
--- Ek yer verileri: 81 il ve ilceler (isyeri ekraninda daha fazla secenek)
--- Buyuksehirlerde bazi ilceler, diger illerde 'Merkez' ilcesi eklenir.
--- Var olan kayitlar atlanir (ON CONFLICT DO NOTHING); tekrar calistirilabilir.
--- ---------------------------------------------------------------------
 INSERT INTO il (il_adi) VALUES
   ('Adana'),
   ('Adıyaman'),
