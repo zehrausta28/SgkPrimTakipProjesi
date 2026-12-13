@@ -1,13 +1,4 @@
--- =====================================================================
--- 02_kural10_guncelleme.sql
--- trg_calisma_kontrol tetikleyicisinin fonksiyonunu gunceller:
--- bir sigortali ayni anda iki farkli isyerinde calisamaz (Kural 10).
--- Neon'da bir kez calistirin. Tetikleyicinin kendisi degismez (ayni fonksiyonu kullanir).
--- =====================================================================
 
--- T3) Calisma kaydi: kapanmis isyerine giris yok (Kural 9),
---     ayni isyerinde tarih cakismasi yok (Kural 13),
---     sigortali ayni anda baska bir isyerinde calisamaz (Kural 10: farkli isyerlerinde zaman icinde, sirayla)
 CREATE OR REPLACE FUNCTION trg_fn_calisma_kontrol() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -19,7 +10,7 @@ BEGIN
         RAISE EXCEPTION 'Isyeri % tarihinde kapanmis, bu tarihten sonra calisma kaydi eklenemez (Kural 9)', v_kapanis;
     END IF;
 
-    -- Kural 13: ayni sigortali, ayni isyerinde, tarihleri cakisan iki kayit olamaz
+    -- ayni sigortali, ayni isyerinde, tarihleri cakisan iki kayit olamaz
     IF EXISTS (
         SELECT 1 FROM calisma_kaydi c
          WHERE c.sigortali_id = NEW.sigortali_id
@@ -31,7 +22,7 @@ BEGIN
         RAISE EXCEPTION 'Sigortali bu isyerinde ayni tarihlerde zaten calisiyor (tarih cakismasi, Kural 13)';
     END IF;
 
-    -- Kural 10: sigortali farkli isyerlerinde ancak sirayla calisabilir; baska bir isyerindeki
+    -- sigortali farkli isyerlerinde ancak sirayla calisabilir; baska bir isyerindeki
     -- kaydiyla tarihleri cakisamaz (once diger isyerindeki kayda cikis tarihi girilmelidir)
     SELECT i.unvan INTO v_diger
       FROM calisma_kaydi c JOIN isyeri i ON i.isyeri_id = c.isyeri_id
@@ -49,8 +40,6 @@ END;
 $$;
 
 
--- Kontrol: su an kurala aykiri (baska isyerindeki kayitla cakisan) kayitlar
--- Bu sorgu satir donduruyorsa o kayitlari duzeltin (cikis tarihi girin veya silin).
 SELECT a.kayit_id, k.ad || ' ' || k.soyad AS sigortali,
        ia.unvan AS isyeri, a.giris_tarihi, a.cikis_tarihi,
        ib.unvan AS cakisan_isyeri, b.kayit_id AS cakisan_kayit
