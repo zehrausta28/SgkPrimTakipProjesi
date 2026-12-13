@@ -1,8 +1,8 @@
--- Neon'daki veritabanina 'Eksik calisanlari ekle' icin gereken fonksiyonu ekler. Bir kez calistirin.
 
--- F3b) Var olan bildirgeyi tamamla: bildirge olusturulduktan sonra eklenen (o donemde calisan)
---      sigortalilari bildirgeye ekler (Kural 16-19). Eklenen satir sayisini dondurur.
---      Borc degistigi icin bildirgenin durumu yeniden hesaplanir (Kural 23).
+
+--      bildirge olusturulduktan sonra eklenen (o donemde calisan)
+--      sigortalilari bildirgeye ekler. Eklenen satir sayisini dondurur.
+--      Borc degistigi icin bildirgenin durumu yeniden hesaplanir 
 CREATE OR REPLACE FUNCTION fn_bildirge_detay_tamamla(p_bildirge_id INT)
 RETURNS INT
 LANGUAGE plpgsql AS $$
@@ -53,18 +53,18 @@ BEGIN
         END IF;
 
         v_kazanc := ROUND(r.aylik_brut_kazanc * v_gun / 30.0, 2);
-        -- asgari / tavan sinirina cek (Kural 18)
+        -- asgari / tavan sinirina cek
         v_kazanc := LEAST(GREATEST(v_kazanc, ROUND(v_oran.asgari_kazanc * v_gun / 30.0, 2)),
                           ROUND(v_oran.tavan_kazanc * v_gun / 30.0, 2));
 
         INSERT INTO prim_bildirgesi_detay (bildirge_id, sigortali_id, gun_sayisi, prime_esas_kazanc)
         VALUES (p_bildirge_id, r.sigortali_id, v_gun, v_kazanc)
-        ON CONFLICT (bildirge_id, sigortali_id) DO NOTHING;   -- prim tutarini tetikleyici hesaplar
+        ON CONFLICT (bildirge_id, sigortali_id) DO NOTHING;   
         GET DIAGNOSTICS v_n = ROW_COUNT;
         v_adet := v_adet + v_n;
     END LOOP;
 
-    -- Borc arttiysa durum degisebilir (ör. ODENDI -> KISMEN_ODENDI)
+    -- Borc arttiysa durum degisebilir 
     IF v_adet > 0 THEN
         SELECT COALESCE(SUM(dagitilan_tutar), 0) INTO v_odenen
           FROM odeme_dagitim WHERE bildirge_id = p_bildirge_id;
