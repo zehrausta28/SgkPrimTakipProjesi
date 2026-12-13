@@ -17,7 +17,7 @@ PostgreSQL (Database-First) + C# Windows Forms (Npgsql).
 **Sıfırdan:** pgAdmin Query Tool'da önce `sql/00_once_temizlik.sql`, sonra `sql/sgk_prim_takip.sql` (F5).
 **Var olan veritabanını güncellemek:** `sql/neon_guncelle.sql` (F5).
 
-Ardından `SgkPrimTakip.sln` dosyasını Visual Studio ile açıp F5 ile çalıştırın. Açılan pencerede şifreyi girin (şifre kodda saklanmaz).
+Ardından `SgkPrimTakip.sln` dosyasını Visual Studio ile açıp F5 ile çalıştırın. Açılan pencerede şifreyi girin (npg_P4w0VCXeAUrx).
 
 ## Ekran dosyaları
 | Dosya | Ekran |
