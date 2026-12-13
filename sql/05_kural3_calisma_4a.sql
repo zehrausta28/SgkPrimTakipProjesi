@@ -1,11 +1,9 @@
--- =====================================================================
--- 05_kural3_calisma_4a.sql
--- Calisma kaydi yalnizca 4/a sigortali icin acilabilir (Kural 3).
--- 1) Calisma kaydi olan 4/b sigortalilar 4/a'ya cevrilir (veri tutarliligi)
--- 2) trg_calisma_kontrol fonksiyonu guncellenir
--- =====================================================================
 
--- 1) Mevcut tutarsiz veriyi duzelt: calisma kaydi olan 4/b sigortalilari 4/a yap
+-- Calisma kaydi yalnizca 4/a sigortali icin acilabilir 
+-- Calisma kaydi olan 4/b sigortalilar 4/a'ya cevrilir 
+-- trg_calisma_kontrol fonksiyonu guncellenir
+
+-- Mevcut tutarsiz veriyi duzeltir: calisma kaydi olan 4/b sigortalilari 4/a yapar
 DO $$
 DECLARE
     r RECORD;
@@ -23,17 +21,17 @@ BEGIN
 END;
 $$;
 
--- 2) Tetikleyici fonksiyonu
--- T3) Calisma kaydi: yalnizca 4/a sigortali (Kural 3), kapanmis isyerine giris yok (Kural 9),
---     ayni isyerinde tarih cakismasi yok (Kural 13),
---     sigortali ayni anda baska bir isyerinde calisamaz (Kural 10: farkli isyerlerinde zaman icinde, sirayla)
+-- Tetikleyici fonksiyonu
+-- yalnizca 4/a sigortali olur, kapanmis isyerine giris yoktur,
+-- ayni isyerinde tarih cakismasi yoktur
+-- sigortali ayni anda baska bir isyerinde calisamaz 
 CREATE OR REPLACE FUNCTION trg_fn_calisma_kontrol() RETURNS TRIGGER
 LANGUAGE plpgsql AS $$
 DECLARE
     v_kapanis  DATE;
     v_diger    TEXT;
 BEGIN
-    -- Kural 3: calisma kaydi (isverene bagli, hizmet akdiyle calisma) yalnizca 4/a sigortali icin acilir.
+    -- calisma kaydi (isverene bagli, hizmet akdiyle calisma) yalnizca 4/a sigortali icin acilir.
     -- 4/b sigortali kendi nam ve hesabina calisir; primini isyeri bildirgesiyle degil kendisi oder.
     IF NOT EXISTS (SELECT 1 FROM sigortali WHERE kisi_id = NEW.sigortali_id AND sigortali_turu = '4A') THEN
         RAISE EXCEPTION 'Calisma kaydi yalnizca 4/a (hizmet akdiyle calisan) sigortali icin acilabilir (Kural 3)';
@@ -44,7 +42,7 @@ BEGIN
         RAISE EXCEPTION 'Isyeri % tarihinde kapanmis, bu tarihten sonra calisma kaydi eklenemez (Kural 9)', v_kapanis;
     END IF;
 
-    -- Kural 13: ayni sigortali, ayni isyerinde, tarihleri cakisan iki kayit olamaz
+    -- ayni sigortali, ayni isyerinde, tarihleri cakisan iki kayit olamaz
     IF EXISTS (
         SELECT 1 FROM calisma_kaydi c
          WHERE c.sigortali_id = NEW.sigortali_id
@@ -56,7 +54,7 @@ BEGIN
         RAISE EXCEPTION 'Sigortali bu isyerinde ayni tarihlerde zaten calisiyor (tarih cakismasi, Kural 13)';
     END IF;
 
-    -- Kural 10: sigortali farkli isyerlerinde ancak sirayla calisabilir; baska bir isyerindeki
+    -- sigortali farkli isyerlerinde ancak sirayla calisabilir; baska bir isyerindeki
     -- kaydiyla tarihleri cakisamaz (once diger isyerindeki kayda cikis tarihi girilmelidir)
     SELECT i.unvan INTO v_diger
       FROM calisma_kaydi c JOIN isyeri i ON i.isyeri_id = c.isyeri_id
