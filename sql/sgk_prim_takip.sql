@@ -552,6 +552,12 @@ BEGIN
         RAISE EXCEPTION 'Calisma kaydi yalnizca 4/a (hizmet akdiyle calisan) sigortali icin acilabilir (Kural 3)';
     END IF;
 
+    -- Kural 12: cikis tarihi giris tarihinden once olamaz (CHECK kisiti da vardir; tetikleyici
+    -- CHECK'ten once calistigi icin asagidaki tarih araligi hatasi yerine anlasilir mesaj verilir)
+    IF NEW.cikis_tarihi IS NOT NULL AND NEW.cikis_tarihi < NEW.giris_tarihi THEN
+        RAISE EXCEPTION 'Cikis tarihi (%) giris tarihinden (%) once olamaz (Kural 12)', NEW.cikis_tarihi, NEW.giris_tarihi;
+    END IF;
+
     SELECT kapanis_tarihi INTO v_kapanis FROM isyeri WHERE isyeri_id = NEW.isyeri_id;
     IF v_kapanis IS NOT NULL AND NEW.giris_tarihi >= v_kapanis THEN
         RAISE EXCEPTION 'Isyeri % tarihinde kapanmis, bu tarihten sonra calisma kaydi eklenemez (Kural 9)', v_kapanis;
