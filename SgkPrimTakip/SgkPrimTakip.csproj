@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Bilgisayarda yalnızca daha yeni bir .NET (9, 10...) kuruluysa da çalışsın -->
+    <RollForward>LatestMajor</RollForward>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>SgkPrimTakip</RootNamespace>
+    <AssemblyName>SgkPrimTakip</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="8.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="BaglantiForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="YeniIsverenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="YeniSigortaliForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="YeniMeslekForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="YeniIsyeriForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="IsyeriPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="CalismaPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="BildirgePanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="OdemePanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\sql\*.sql" Link="sql\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
